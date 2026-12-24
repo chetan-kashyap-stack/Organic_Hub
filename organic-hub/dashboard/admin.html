@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Enquiries | Organic Hub</title>
+  <style>
+    :root {
+      --ink: #10302A;
+      --ink-soft: #3C5851;
+      --paper: #F5F8F6;
+      --white: #FFFFFF;
+      --leaf: #2E8B57;
+      --leaf-dark: #1F6B41;
+      --sun: #F4B63F;
+      --mist: #DCE8E2;
+      --line: #C6D8CF;
+      --wa: #1FA855;
+      --wa-dark: #178043;
+      --danger: #B3261E;
+      --new-bg: #FDF1D3;
+      --new-fg: #7A5300;
+      --prog-bg: #DDEBFA;
+      --prog-fg: #174E86;
+      --done-bg: #D8F0E2;
+      --done-fg: #1F6B41;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 6px; }
+    .hidden { display: none !important; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 16px; border-radius: 999px; border: 2px solid transparent;
+      font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer;
+      background: transparent;
+    }
+    .btn-dark { background: var(--ink); color: var(--paper); }
+    .btn-dark:hover { background: #0B221E; }
+    .btn-line { border-color: var(--ink); color: var(--ink); }
+    .btn-line:hover { background: var(--ink); color: var(--paper); }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-wa:hover { background: var(--wa-dark); }
+    .btn-small { padding: 7px 13px; font-size: .88rem; }
+    .btn[disabled] { opacity: .55; cursor: wait; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .login-card { width: min(100%, 400px); background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 32px; }
+    .login-card h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .login-card p { margin: 0 0 20px; color: var(--ink-soft); }
+    .login-card label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .login-card input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); }
+    .login-card .btn { width: 100%; margin-top: 18px; padding: 13px; }
+    .error { color: var(--danger); margin-top: 12px; min-height: 1.4em; font-size: .95rem; }
+
+    /* App */
+    .topbar { background: var(--ink); color: var(--paper); }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+    .topbar h1 { margin: 0; font-size: 1.15rem; }
+    .topbar small { display: block; color: #A9C3B9; font-size: .82rem; }
+    .topbar .actions { display: flex; gap: 8px; }
+    .topbar .btn-line { border-color: #6F8F84; color: var(--paper); }
+    .topbar .btn-line:hover { background: var(--paper); color: var(--ink); }
+    .wrap { width: min(100% - 32px, 960px); margin-inline: auto; }
+
+    .stats { margin: 22px 0 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .stat {
+      text-align: left; background: var(--white); border: 1.5px solid var(--line);
+      border-radius: 12px; padding: 12px 14px; cursor: pointer;
+    }
+    .stat strong { display: block; font-size: 1.7rem; line-height: 1.1; }
+    .stat span { font-size: .88rem; color: var(--ink-soft); }
+    .stat[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+    .search { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); }
+
+    .list { margin: 16px 0 60px; display: grid; gap: 12px; }
+    .empty { text-align: center; padding: 48px 16px; color: var(--ink-soft); background: var(--white); border: 1px dashed var(--line); border-radius: 14px; }
+
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; border-left: 6px solid var(--line); }
+    .card.s-new { border-left-color: var(--sun); }
+    .card.s-prog { border-left-color: #3D7FC4; }
+    .card.s-done { border-left-color: var(--leaf); }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline; }
+    .card-head h2 { margin: 0; font-size: 1.15rem; }
+    .meta { color: var(--ink-soft); font-size: .9rem; }
+    .tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { background: var(--mist); border-radius: 999px; padding: 2px 10px; font-size: .85rem; font-weight: 600; }
+    .msg { margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .msg.none { color: var(--ink-soft); font-style: italic; }
+    .contact-row { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .phone { font-weight: 600; margin-right: 6px; }
+    .controls { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 180px 1fr auto; gap: 10px; align-items: start; }
+    .controls select, .controls textarea { width: 100%; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); }
+    .controls textarea { resize: vertical; min-height: 42px; }
+    .badge { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: .85rem; font-weight: 700; }
+    .b-new { background: var(--new-bg); color: var(--new-fg); }
+    .b-prog { background: var(--prog-bg); color: var(--prog-fg); }
+    .b-done { background: var(--done-bg); color: var(--done-fg); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+      background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 999px;
+      font-size: .92rem; z-index: 10; max-width: calc(100% - 32px);
+    }
+    .toast.bad { background: var(--danger); }
+
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div class="login-wrap" id="loginView">
+    <form class="login-card" id="loginForm">
+      <h1>Organic Hub</h1>
+      <p>Organic Classes enquiry dashboard. Enter your admin password.</p>
+      <label for="pw">Password</label>
+      <input type="password" id="pw" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-dark" id="loginBtn">Open dashboard</button>
+      <div class="error" id="loginError" role="alert"></div>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="wrap topbar-row">
+        <div>
+          <h1>Enquiries</h1>
+          <small id="updated">Not loaded yet</small>
+        </div>
+        <div class="actions">
+          <button class="btn btn-line btn-small" id="refreshBtn" type="button">Refresh</button>
+          <button class="btn btn-line btn-small" id="logoutBtn" type="button">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="stats" id="stats"></div>
+      <input class="search" id="search" type="search" placeholder="Search by name, phone, class or subject">
+      <div class="list" id="list" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ===== EDIT THIS =====
+      // Paste the Web app URL you get after deploying Code.gs in Google Apps Script
+      var API_URL = "https://script.google.com/macros/s/AKfycbwA8n2CfT8shh6TRI5VYzAbHnUiX9A9Qezhjv8cd_y2Kfsf1V4pe3uNoABDxYqFpWb6/exec";
+      // =====================
+
+      var STATUSES = ["New", "In progress", "Solved"];
+      var REFRESH_MS = 60000;
+
+      var password = "";
+      var items = [];
+      var filter = "All";
+      var query = "";
+      var timer = null;
+      var toastTimer = null;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var loginView = $("loginView");
+      var appView = $("appView");
+
+      /* ---------- helpers ---------- */
+
+      function el(tag, props, children) {
+        var node = document.createElement(tag);
+        if (props) {
+          Object.keys(props).forEach(function (k) {
+            if (k === "class") node.className = props[k];
+            else if (k === "text") node.textContent = props[k];
+            else node.setAttribute(k, props[k]);
+          });
+        }
+        (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+        return node;
+      }
+
+      function toast(text, bad) {
+        var t = $("toast");
+        t.textContent = text;
+        t.className = "toast" + (bad ? " bad" : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 2600);
+      }
+
+      function statusClass(status) {
+        if (status === "Solved") return "done";
+        if (status === "In progress") return "prog";
+        return "new";
+      }
+
+      function digits(text) { return String(text || "").replace(/\D/g, ""); }
+
+      async function api(payload) {
+        if (!API_URL || API_URL.indexOf("PASTE_") === 0) {
+          throw new Error("API_URL is not set. Open admin.html and paste your Web app URL.");
+        }
+        var res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify(Object.assign({ key: password }, payload))
+        });
+        var data;
+        try { data = await res.json(); }
+        catch (e) { throw new Error("Could not read the server reply. Check the Web app URL and that access is set to Anyone."); }
+        if (!data.ok) throw new Error(data.error || "Request failed");
+        return data;
+      }
+
+      /* ---------- data ---------- */
+
+      async function load(showToast) {
+        var data = await api({ action: "list" });
+        items = data.items || [];
+        var now = new Date();
+        $("updated").textContent = "Updated " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        render();
+        if (showToast) toast("Refreshed");
+      }
+
+      async function saveChange(item, changes, button) {
+        if (button) button.disabled = true;
+        try {
+          await api(Object.assign({ action: "update", id: item.id }, changes));
+          Object.assign(item, changes);
+          toast("Saved");
+        } catch (err) {
+          toast(err.message, true);
+        }
+        render();
+      }
+
+      /* ---------- render ---------- */
+
+      function counts() {
+        var c = { All: items.length, "New": 0, "In progress": 0, "Solved": 0 };
+        items.forEach(function (i) { if (c[i.status] !== undefined) c[i.status]++; });
+        return c;
+      }
+
+      function renderStats() {
+        var c = counts();
+        var box = $("stats");
+        box.textContent = "";
+        [
+          ["All", "All enquiries"],
+          ["New", "New"],
+          ["In progress", "In progress"],
+          ["Solved", "Solved"]
+        ].forEach(function (pair) {
+          var b = el("button", { type: "button", class: "stat", "aria-pressed": String(filter === pair[0]) }, [
+            el("strong", { text: String(c[pair[0]]) }),
+            el("span", { text: pair[1] })
+          ]);
+          b.addEventListener("click", function () { filter = pair[0]; render(); });
+          box.appendChild(b);
+        });
+        document.title = (c["New"] ? "(" + c["New"] + ") " : "") + "Enquiries | Organic Hub";
+      }
+
+      function matches(item) {
+        if (filter !== "All" && item.status !== filter) return false;
+        if (!query) return true;
+        var hay = [item.name, item.phone, item.studentClass, item.subject, item.message, item.note].join(" ").toLowerCase();
+        return hay.indexOf(query) !== -1;
+      }
+
+      function buildCard(item) {
+        var cls = statusClass(item.status);
+        var card = el("article", { class: "card s-" + cls });
+
+        var head = el("div", { class: "card-head" }, [
+          el("h2", { text: item.name }),
+          el("span", { class: "meta", text: item.date })
+        ]);
+        card.appendChild(head);
+
+        var tags = el("div", { class: "tags" }, [
+          el("span", { class: "tag", text: item.studentClass }),
+          el("span", { class: "tag", text: item.subject }),
+          item.sentTo ? el("span", { class: "tag", text: "Sent to " + item.sentTo }) : null,
+          el("span", { class: "badge b-" + cls, text: item.status })
+        ]);
+        card.appendChild(tags);
+
+        card.appendChild(item.message
+          ? el("p", { class: "msg", text: item.message })
+          : el("p", { class: "msg none", text: "No message" }));
+
+        var row = el("div", { class: "contact-row" });
+        var d = digits(item.phone);
+        if (d.length >= 10) {
+          var num = d.length === 10 ? "91" + d : d;
+          row.appendChild(el("span", { class: "phone", text: item.phone }));
+          row.appendChild(el("a", { class: "btn btn-line btn-small", href: "tel:+" + num, text: "Call" }));
+          row.appendChild(el("a", {
+            class: "btn btn-wa btn-small",
+            href: "https://wa.me/" + num + "?text=" + encodeURIComponent("Hello " + item.name + ", this is Organic Classes. Thanks for your enquiry."),
+            target: "_blank",
+            rel: "noopener",
+            text: "Reply on WhatsApp"
+          }));
+        } else {
+          row.appendChild(el("span", { class: "meta", text: "No phone number given. Reply from the WhatsApp chat." }));
+        }
+        card.appendChild(row);
+
+        // Status + note
+        var select = el("select", { "aria-label": "Status for " + item.name });
+        STATUSES.forEach(function (st) {
+          var o = el("option", { value: st, text: st });
+          if (st === item.status) o.selected = true;
+          select.appendChild(o);
+        });
+        select.addEventListener("change", function () {
+          saveChange(item, { status: select.value }, select);
+        });
+
+        var note = el("textarea", { rows: "1", placeholder: "Add a note (fee told, demo booked...)", "aria-label": "Note for " + item.name });
+        note.value = item.note || "";
+        var saveNote = el("button", { type: "button", class: "btn btn-dark btn-small", text: "Save note" });
+        saveNote.addEventListener("click", function () {
+          saveChange(item, { note: note.value }, saveNote);
+        });
+
+        card.appendChild(el("div", { class: "controls" }, [select, note, saveNote]));
+        return card;
+      }
+
+      function render() {
+        renderStats();
+        var list = $("list");
+        list.textContent = "";
+        var shown = items.filter(matches);
+        if (!shown.length) {
+          list.appendChild(el("div", {
+            class: "empty",
+            text: items.length ? "Nothing matches this filter or search." : "No enquiries yet. They will show up here as soon as someone submits the form."
+          }));
+          return;
+        }
+        shown.forEach(function (item) { list.appendChild(buildCard(item)); });
+      }
+
+      /* ---------- session ---------- */
+
+      function startRefresh() {
+        clearInterval(timer);
+        timer = setInterval(function () {
+          // Do not wipe a note that is being typed
+          var active = document.activeElement;
+          if (active && (active.tagName === "TEXTAREA" || active.tagName === "SELECT")) return;
+          load(false).catch(function () { /* quiet on background refresh */ });
+        }, REFRESH_MS);
+      }
+
+      function showApp() {
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        startRefresh();
+      }
+
+      function logout() {
+        sessionStorage.removeItem("oc_key");
+        password = "";
+        items = [];
+        clearInterval(timer);
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        $("pw").value = "";
+        $("pw").focus();
+      }
+
+      $("loginForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var btn = $("loginBtn");
+        var err = $("loginError");
+        err.textContent = "";
+        password = $("pw").value;
+        btn.disabled = true;
+        btn.textContent = "Checking...";
+        try {
+          await load(false);
+          try { sessionStorage.setItem("oc_key", password); } catch (x) { /* private mode */ }
+          showApp();
+        } catch (ex) {
+          password = "";
+          err.textContent = ex.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Open dashboard";
+        }
+      });
+
+      $("refreshBtn").addEventListener("click", function () {
+        load(true).catch(function (ex) { toast(ex.message, true); });
+      });
+      $("logoutBtn").addEventListener("click", logout);
+      $("search").addEventListener("input", function (e) {
+        query = e.target.value.trim().toLowerCase();
+        render();
+      });
+
+      // Auto login if the password is remembered for this tab
+      var saved = "";
+      try { saved = sessionStorage.getItem("oc_key") || ""; } catch (x) { saved = ""; }
+      if (saved) {
+        password = saved;
+        load(false).then(showApp).catch(function () { logout(); });
+      } else {
+        $("pw").focus();
+      }
+    })();
+  </script>
+</body>
+</html>
